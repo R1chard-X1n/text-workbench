@@ -8,7 +8,7 @@
 
 ## 中文
 
-Text Workbench 是一个纯 HTML / CSS / JavaScript 的本地工作台，无需安装、无需联网、无第三方运行时依赖。打开 `index.html` 即可使用，也可直接部署到 GitHub Pages。
+Text Workbench 是一个纯 HTML / CSS / JavaScript 的本地工作台，无需构建、无第三方运行时依赖，所有文本处理均在浏览器本地完成，无需联网。可直接访问上方在线演示，或按下方说明启动本地 HTTP 服务后使用。
 
 ### 功能
 
@@ -37,13 +37,25 @@ Text Workbench 是一个纯 HTML / CSS / JavaScript 的本地工作台，无需�
 
 ### 本地运行
 
-无需构建步骤：
+下载或克隆仓库并解压（如果下载的是 ZIP）。无需构建步骤，若已安装 Python 3，在仓库根目录执行以下命令：
 
-```bash
-python3 -m http.server 8080
+Windows (PowerShell / CMD)：
+
+```powershell
+py -m http.server 8080 --bind 127.0.0.1
 ```
 
-然后访问 `http://localhost:8080`。
+若 Windows 没有 `py` 命令，可尝试使用 `python` 替代。
+
+macOS / Linux：
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+保持终端运行，在浏览器访问 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)。本地服务仅监听回环地址，无需互联网连接。
+
+**注意：** 项目使用 ES 模块，浏览器的安全限制会阻止通过 `file://` 直接加载模块，因而请勿双击 `index.html` 启动，否则界面可能显示但功能无法正常运行。
 
 运行单元测试（仅需 Node.js，无 npm 依赖）：
 
@@ -57,7 +69,7 @@ node --test tests/*.test.js
 
 ## English
 
-Text Workbench is a pure HTML/CSS/JS studio that runs entirely in the browser. There is no build step and no CDN. Serve the repository root (or open it via GitHub Pages) and start working.
+Text Workbench is a pure HTML/CSS/JS studio that runs entirely in the browser. There is no build step and no CDN. Use the live demo above or serve the repository root locally. Text processing does not require an internet connection.
 
 ### Features
 
@@ -71,6 +83,28 @@ Text Workbench is a pure HTML/CSS/JS studio that runs entirely in the browser. T
 - Chinese / English UI (Chinese by default)
 - Responsive layout
 - Drag-and-drop or file picker import, copy, and download
+
+### Run locally
+
+Download or clone the repository (extract it if downloaded as a ZIP). With Python 3 installed, run one of the following commands from the repository root:
+
+Windows (PowerShell / CMD):
+
+```powershell
+py -m http.server 8080 --bind 127.0.0.1
+```
+
+If `py` is unavailable on Windows, try `python` instead.
+
+macOS / Linux:
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Leave the terminal running and open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). The server binds to the loopback address and works without internet access.
+
+**Note:** This app uses ES modules. Do not open `index.html` directly via `file://`, as browser security restrictions can prevent modules from loading and leave the interface nonfunctional.
 
 ### Develop
 
