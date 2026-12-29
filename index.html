@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Text Workbench — offline text diff, batch cleaning, and format conversion. 文本对比、批量清洗与格式互转工作台。"
+    />
+    <title>文本工作台 · Text Workbench</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28">
+              <rect x="3" y="4" width="11" height="24" rx="2" fill="currentColor" opacity="0.25" />
+              <rect x="18" y="4" width="11" height="24" rx="2" fill="currentColor" opacity="0.55" />
+              <path d="M12 10h8M12 16h8M12 22h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1 data-i18n="appName">文本工作台</h1>
+            <p data-i18n="appTagline">文本对比 · 批量清洗 · 格式互转</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" data-i18n="offline">完全离线</span>
+          <button type="button" class="btn ghost" id="btn-lang" data-i18n-title="langTitle">EN</button>
+          <button type="button" class="btn ghost" id="btn-theme" data-i18n-title="themeToggle">
+            <span class="theme-icon" aria-hidden="true">◐</span>
+            <span id="theme-label" data-i18n="themeDark">深色</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="workspaces">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-workspace="diff" data-i18n="workspaceDiff">
+          文本对比
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-workspace="clean" data-i18n="workspaceClean">
+          批量清洗
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-workspace="convert" data-i18n="workspaceConvert">
+          格式互转
+        </button>
+      </nav>
+
+      <main>
+        <!-- Diff workspace -->
+        <section class="workspace active" id="ws-diff" data-workspace="diff">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn" id="diff-sample" data-i18n="loadSample">载入示例</button>
+              <button type="button" class="btn" id="diff-swap" data-i18n="swap">交换两侧</button>
+              <button type="button" class="btn" id="diff-clear" data-i18n="clear">清空</button>
+            </div>
+            <div class="toolbar-group">
+              <div class="seg" role="group">
+                <button type="button" class="seg-btn active" id="view-side" data-i18n="viewSide">并排</button>
+                <button type="button" class="seg-btn" id="view-inline" data-i18n="viewInline">行内</button>
+              </div>
+            </div>
+            <div class="toolbar-group checks">
+              <label class="check"><input type="checkbox" id="opt-ws" /> <span data-i18n="ignoreWhitespace">忽略空白</span></label>
+              <label class="check"><input type="checkbox" id="opt-case" /> <span data-i18n="ignoreCase">忽略大小写</span></label>
+              <label class="check"><input type="checkbox" id="opt-trim" /> <span data-i18n="trimTrailing">忽略行尾空格</span></label>
+            </div>
+          </div>
+
+          <div class="stats" id="diff-stats" aria-live="polite">
+            <span class="stat add"><b id="stat-added">0</b> <span data-i18n="added">新增</span></span>
+            <span class="stat del"><b id="stat-removed">0</b> <span data-i18n="removed">删除</span></span>
+            <span class="stat mod"><b id="stat-modified">0</b> <span data-i18n="modified">修改</span></span>
+            <span class="stat eq"><b id="stat-unchanged">0</b> <span data-i18n="unchanged">未变</span></span>
+          </div>
+
+          <div class="diff-editors">
+            <div class="pane dropzone" data-drop="left">
+              <div class="pane-head">
+                <h2 data-i18n="leftPane">原文</h2>
+                <div class="pane-actions">
+                  <label class="btn tiny file-btn">
+                    <span data-i18n="importFile">导入文件</span>
+                    <input type="file" accept=".txt,.md,.json,.csv,.log,text/*" data-import="left" hidden />
+                  </label>
+                  <button type="button" class="btn tiny" data-copy="diff-left" data-i18n="copy">复制</button>
+                </div>
+              </div>
+              <textarea id="diff-left" spellcheck="false" data-i18n-placeholder="placeholderLeft"></textarea>
+            </div>
+            <div class="pane dropzone" data-drop="right">
+              <div class="pane-head">
+                <h2 data-i18n="rightPane">对照</h2>
+                <div class="pane-actions">
+                  <label class="btn tiny file-btn">
+                    <span data-i18n="importFile">导入文件</span>
+                    <input type="file" accept=".txt,.md,.json,.csv,.log,text/*" data-import="right" hidden />
+                  </label>
+                  <button type="button" class="btn tiny" data-copy="diff-right" data-i18n="copy">复制</button>
+                </div>
+              </div>
+              <textarea id="diff-right" spellcheck="false" data-i18n-placeholder="placeholderRight"></textarea>
+            </div>
+          </div>
+
+          <div class="diff-view" id="diff-view" aria-live="polite"></div>
+        </section>
+
+        <!-- Clean workspace -->
+        <section class="workspace" id="ws-clean" data-workspace="clean" hidden>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn" id="clean-sample" data-i18n="loadSample">载入示例</button>
+              <button type="button" class="btn" id="clean-reset" data-i18n="resetPipeline">重置步骤</button>
+              <button type="button" class="btn primary" id="clean-apply" data-i18n="applyToInput">结果写回输入</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn" id="clean-copy" data-i18n="copy">复制</button>
+              <button type="button" class="btn" id="clean-download" data-i18n="download">下载</button>
+            </div>
+          </div>
+
+          <div class="clean-layout">
+            <div class="pane dropzone" data-drop="clean">
+              <div class="pane-head">
+                <h2 data-i18n="input">输入</h2>
+                <div class="pane-actions">
+                  <label class="btn tiny file-btn">
+                    <span data-i18n="importFile">导入文件</span>
+                    <input type="file" accept=".txt,.md,.json,.csv,.log,text/*" data-import="clean" hidden />
+                  </label>
+                </div>
+              </div>
+              <textarea id="clean-input" spellcheck="false" data-i18n-placeholder="placeholderClean"></textarea>
+              <div class="pane-foot" id="clean-before"></div>
+            </div>
+
+            <aside class="pipeline-panel">
+              <div class="pane-head">
+                <h2 data-i18n="pipeline">清洗步骤</h2>
+              </div>
+              <ol class="pipeline" id="pipeline-list"></ol>
+              <p class="hint" id="pipeline-error" hidden></p>
+            </aside>
+
+            <div class="pane">
+              <div class="pane-head">
+                <h2 data-i18n="output">输出</h2>
+              </div>
+              <textarea id="clean-output" spellcheck="false" readonly></textarea>
+              <div class="pane-foot" id="clean-after"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Convert workspace -->
+        <section class="workspace" id="ws-convert" data-workspace="convert" hidden>
+          <div class="subtabs" role="tablist">
+            <button type="button" class="subtab active" data-convert-tab="json" data-i18n="jsonTools">JSON</button>
+            <button type="button" class="subtab" data-convert-tab="table" data-i18n="tableTools">表格互转</button>
+            <button type="button" class="subtab" data-convert-tab="codec" data-i18n="codecTools">编码</button>
+          </div>
+
+          <div class="toolbar" id="convert-toolbar-json">
+            <div class="toolbar-group">
+              <button type="button" class="btn" data-json-action="pretty" data-i18n="pretty">美化</button>
+              <button type="button" class="btn" data-json-action="minify" data-i18n="minify">压缩</button>
+              <button type="button" class="btn" data-json-action="sort" data-i18n="sortKeys">排序键名</button>
+              <button type="button" class="btn" data-json-action="validate" data-i18n="validate">校验</button>
+              <button type="button" class="btn" id="convert-sample" data-i18n="loadSample">载入示例</button>
+            </div>
+          </div>
+
+          <div class="toolbar" id="convert-toolbar-table" hidden>
+            <div class="toolbar-group wrap">
+              <button type="button" class="btn" data-table-action="csvToJson" data-i18n="csvToJson">CSV → JSON</button>
+              <button type="button" class="btn" data-table-action="jsonToCsv" data-i18n="jsonToCsv">JSON → CSV</button>
+              <button type="button" class="btn" data-table-action="csvToMd" data-i18n="csvToMd">CSV → Markdown</button>
+              <button type="button" class="btn" data-table-action="mdToCsv" data-i18n="mdToCsv">Markdown → CSV</button>
+              <button type="button" class="btn" data-table-action="jsonToMd" data-i18n="jsonToMd">JSON → Markdown</button>
+              <button type="button" class="btn" data-table-action="mdToJson" data-i18n="mdToJson">Markdown → JSON</button>
+              <button type="button" class="btn" id="table-sample" data-i18n="loadSample">载入示例</button>
+            </div>
+          </div>
+
+          <div class="toolbar" id="convert-toolbar-codec" hidden>
+            <div class="toolbar-group wrap">
+              <button type="button" class="btn" data-codec-action="urlEncode" data-i18n="urlEncode">URL 编码</button>
+              <button type="button" class="btn" data-codec-action="urlDecode" data-i18n="urlDecode">URL 解码</button>
+              <button type="button" class="btn" data-codec-action="b64Encode" data-i18n="base64Encode">Base64 编码</button>
+              <button type="button" class="btn" data-codec-action="b64Decode" data-i18n="base64Decode">Base64 解码</button>
+              <label class="check"><input type="checkbox" id="opt-plus" checked /> <span data-i18n="plusAsSpace">+ 视为空格</span></label>
+              <button type="button" class="btn" id="codec-sample" data-i18n="loadSample">载入示例</button>
+            </div>
+          </div>
+
+          <div class="convert-status" id="convert-status" hidden></div>
+
+          <div class="convert-editors">
+            <div class="pane dropzone" data-drop="convert">
+              <div class="pane-head">
+                <h2 data-i18n="input">输入</h2>
+                <div class="pane-actions">
+                  <label class="btn tiny file-btn">
+                    <span data-i18n="importFile">导入文件</span>
+                    <input type="file" accept=".txt,.md,.json,.csv,.log,text/*" data-import="convert" hidden />
+                  </label>
+                  <button type="button" class="btn tiny" data-copy="convert-input" data-i18n="copy">复制</button>
+                </div>
+              </div>
+              <textarea id="convert-input" spellcheck="false" data-i18n-placeholder="placeholderConvert"></textarea>
+            </div>
+            <div class="pane">
+              <div class="pane-head">
+                <h2 data-i18n="output">输出</h2>
+                <div class="pane-actions">
+                  <button type="button" class="btn tiny" data-copy="convert-output" data-i18n="copy">复制</button>
+                  <button type="button" class="btn tiny" id="convert-download" data-i18n="download">下载</button>
+                  <button type="button" class="btn tiny" id="convert-apply" data-i18n="applyToInput">结果写回输入</button>
+                </div>
+              </div>
+              <textarea id="convert-output" spellcheck="false" readonly></textarea>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p data-i18n="footer">所有处理均在浏览器本地完成，不会上传任何内容。</p>
+        <p class="drop-hint" data-i18n="dropHint">拖放 .txt / .md / .json / .csv / .log 文件到此处</p>
+      </footer>
+    </div>
+
+    <div class="drop-overlay" id="drop-overlay" hidden>
+      <div class="drop-overlay-card" data-i18n="dropToInput">松开以导入</div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
